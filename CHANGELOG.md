@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.33.8] - 2026-12-21
 - Use `File::set_times` from `std` instead of the deprecated `filetime` functions, and drop the `filetime` dependency. This needs Rust 1.75, so `rust-version` is raised to 1.75.
 - ESP-IDF tools installer: accept the `linux-armhf` platform, and ignore platforms not known yet, in `tools.json`. The `esp-emu` tool of ESP-IDF master lists `linux-armhf`, which failed the installation of every tool.
 

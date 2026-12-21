@@ -3,7 +3,7 @@ members = ["cargo-pio", "elfsize", "ldproxy"]
 
 [package]
 name = "embuild"
-version = "0.33.7"
+version = "0.33.8"
 authors = [
     "Ivan Markov <ivan.markov@gmail.com>",
     "Dominik Gschwind <dominik.gschwind99@gmail.com>",
