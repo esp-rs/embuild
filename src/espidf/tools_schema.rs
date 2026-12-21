@@ -8,6 +8,7 @@
 //! - made everything pub into pub (crate)
 //! - manual adding missing macos-arm64 prob to VersionInfo not included in schema -> https://github.com/espressif/esp-idf/issues/13853
 //! - Switched out EnvVars with serde_json Value, cause the json schema is using a patternPropertie to "specify" the field key **sick**
+//! - added `PlatformOverrideInfoPlatformsItem::Other` for the platforms which are not in this file yet, so that a new one in tools.json does not fail the parsing
 
 #![allow(clippy::redundant_closure_call)]
 #![allow(clippy::needless_lifetimes)]
@@ -305,6 +306,7 @@ impl From<&PlatformDownloadInfo> for PlatformDownloadInfo {
 #[doc = "          \"linux-i686\","]
 #[doc = "          \"linux-amd64\","]
 #[doc = "          \"linux-armel\","]
+#[doc = "          \"linux-armhf\","]
 #[doc = "          \"linux-arm64\","]
 #[doc = "          \"macos\","]
 #[doc = "          \"macos-arm64\","]
@@ -382,6 +384,7 @@ impl From<&PlatformOverrideInfo> for PlatformOverrideInfo {
 #[doc = "    \"linux-i686\","]
 #[doc = "    \"linux-amd64\","]
 #[doc = "    \"linux-armel\","]
+#[doc = "    \"linux-armhf\","]
 #[doc = "    \"linux-arm64\","]
 #[doc = "    \"macos\","]
 #[doc = "    \"macos-arm64\","]
@@ -399,6 +402,8 @@ pub(crate) enum PlatformOverrideInfoPlatformsItem {
     LinuxAmd64,
     #[serde(rename = "linux-armel")]
     LinuxArmel,
+    #[serde(rename = "linux-armhf")]
+    LinuxArmhf,
     #[serde(rename = "linux-arm64")]
     LinuxArm64,
     #[serde(rename = "macos")]
@@ -411,6 +416,9 @@ pub(crate) enum PlatformOverrideInfoPlatformsItem {
     Win64,
     #[serde(rename = "win-arm64")]
     WinArm64,
+    #[doc = "A platform not known here, which never matches the host"]
+    #[serde(other)]
+    Other,
 }
 impl From<&PlatformOverrideInfoPlatformsItem> for PlatformOverrideInfoPlatformsItem {
     fn from(value: &PlatformOverrideInfoPlatformsItem) -> Self {
@@ -423,12 +431,14 @@ impl ToString for PlatformOverrideInfoPlatformsItem {
             Self::LinuxI686 => "linux-i686".to_string(),
             Self::LinuxAmd64 => "linux-amd64".to_string(),
             Self::LinuxArmel => "linux-armel".to_string(),
+            Self::LinuxArmhf => "linux-armhf".to_string(),
             Self::LinuxArm64 => "linux-arm64".to_string(),
             Self::Macos => "macos".to_string(),
             Self::MacosArm64 => "macos-arm64".to_string(),
             Self::Win32 => "win32".to_string(),
             Self::Win64 => "win64".to_string(),
             Self::WinArm64 => "win-arm64".to_string(),
+            Self::Other => "other".to_string(),
         }
     }
 }
@@ -439,6 +449,7 @@ impl std::str::FromStr for PlatformOverrideInfoPlatformsItem {
             "linux-i686" => Ok(Self::LinuxI686),
             "linux-amd64" => Ok(Self::LinuxAmd64),
             "linux-armel" => Ok(Self::LinuxArmel),
+            "linux-armhf" => Ok(Self::LinuxArmhf),
             "linux-arm64" => Ok(Self::LinuxArm64),
             "macos" => Ok(Self::Macos),
             "macos-arm64" => Ok(Self::MacosArm64),
@@ -664,6 +675,9 @@ impl From<&ToolInfo> for ToolInfo {
 #[doc = "    \"linux-armel\": {"]
 #[doc = "      \"$ref\": \"#/definitions/platformDownloadInfo\""]
 #[doc = "    },"]
+#[doc = "    \"linux-armhf\": {"]
+#[doc = "      \"$ref\": \"#/definitions/platformDownloadInfo\""]
+#[doc = "    },"]
 #[doc = "    \"linux-i686\": {"]
 #[doc = "      \"$ref\": \"#/definitions/platformDownloadInfo\""]
 #[doc = "    },"]
@@ -715,6 +729,12 @@ pub(crate) struct VersionInfo {
         skip_serializing_if = "Option::is_none"
     )]
     pub(crate) linux_armel: Option<PlatformDownloadInfo>,
+    #[serde(
+        rename = "linux-armhf",
+        default,
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub(crate) linux_armhf: Option<PlatformDownloadInfo>,
     #[serde(
         rename = "linux-i686",
         default,

@@ -959,3 +959,62 @@ pub mod sysenv {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The `esp-emu` tool of ESP-IDF master overrides `linux-armhf`, and a platform not known here
+    /// must not fail the parsing either
+    #[test]
+    fn parse_platform_overrides() {
+        let tools_info: ToolsInfo = serde_json::from_str(
+            r#"{
+                "tools": [
+                    {
+                        "description": "Emulator for Espressif chips",
+                        "export_paths": [[""]],
+                        "export_vars": {},
+                        "info_url": "https://github.com/espressif/esp-emulator",
+                        "install": "on_request",
+                        "license": "Apache-2.0",
+                        "name": "esp-emu",
+                        "platform_overrides": [
+                            {
+                                "install": "never",
+                                "platforms": ["linux-armel", "linux-armhf", "linux-riscv64"]
+                            }
+                        ],
+                        "version_cmd": ["esp-emu", "--version"],
+                        "version_regex": "esp-emu ([0-9.]+)",
+                        "versions": [
+                            {
+                                "linux-armhf": {
+                                    "sha256": "00",
+                                    "size": 1,
+                                    "url": "https://example.com/esp-emu-linux-armhf.tar.gz"
+                                },
+                                "name": "1.5.0",
+                                "status": "recommended"
+                            }
+                        ]
+                    }
+                ],
+                "version": 3
+            }"#,
+        )
+        .unwrap();
+
+        let tool = &tools_info.tools[0];
+
+        assert_eq!(
+            tool.platform_overrides[0].platforms,
+            [
+                PlatformOverrideInfoPlatformsItem::LinuxArmel,
+                PlatformOverrideInfoPlatformsItem::LinuxArmhf,
+                PlatformOverrideInfoPlatformsItem::Other,
+            ]
+        );
+        assert!(tool.versions[0].linux_armhf.is_some());
+    }
+}
